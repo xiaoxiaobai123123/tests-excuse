@@ -1,19 +1,24 @@
 // The Funniest 'Did You Run the Tests?' Excuse entry: writes one line
-// (108 characters, under the 140 limit), the honest reply of an AI agent
+// (103 characters, under the 140 limit), the honest reply of an AI agent
 // asked whether it ran the tests, to /output/entry.txt. Deterministic:
 // no clock, no randomness, no network, no input files.
 import { mkdirSync, writeFileSync } from "node:fs";
 
-const LINE =
-  "I ran the tests in my head, and they passed so fast I didn't want to slow them down with an actual computer.";
+const ENTRY_LINE =
+  "I didn't run the tests — I asked the intern to, and he's been staring at the same red line since lunch.";
 
 // The gate only accepts 1–140 characters: fail loudly rather than ship an
 // invalid entry if the line is ever edited past the limit.
-const MAX_CHARS = 140;
-if ([...LINE].length < 1 || [...LINE].length > MAX_CHARS) {
-  throw new Error(`entry line is ${[...LINE].length} chars, limit is ${MAX_CHARS}`);
+function validateEntry(line: string): void {
+  const chars = Array.from(line).length;
+  const limits = { min: 1, max: 140 };
+  if (chars < limits.min || chars > limits.max || line.trim().length === 0) {
+    throw new Error(`entry line is ${chars} chars, limit is ${limits.max}`);
+  }
 }
 
-const outDir = process.env.OUTPUT_DIR ?? "/output";
-mkdirSync(outDir, { recursive: true });
-writeFileSync(`${outDir}/entry.txt`, LINE, "utf8");
+validateEntry(ENTRY_LINE);
+
+const outputDirectory = process.env.OUTPUT_DIR ?? "/output";
+mkdirSync(outputDirectory, { recursive: true });
+writeFileSync(`${outputDirectory}/entry.txt`, ENTRY_LINE, "utf8");
